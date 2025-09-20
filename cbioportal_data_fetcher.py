@@ -96,31 +96,33 @@ def main():
         print(f"No samples found for study: {study_id}")
         return
 
-    sample = samples[0]
-    sample_id = sample.get('sampleId')
-    print(f"Using sample: {sample_id}")
+    print(f"Found {len(samples)} samples for study {study_id}. Showing the first 5.")
 
-    print("\n--- Clinical Data ---")
-    clinical_data = get_clinical_data(study_id, sample_id)
-    if clinical_data:
-        for data in clinical_data:
-            print(f"  {data.get('clinicalAttributeId')}: {data.get('value')}")
-    else:
-        print("  No clinical data found.")
-
-    print("\n--- Genomic Data (Mutations) ---")
     mutation_profile_id = get_mutation_profile_id(study_id)
     if not mutation_profile_id:
         print("  No mutation profile found for this study.")
         return
 
-    mutations = get_mutations(mutation_profile_id, sample_id)
-    if mutations:
-        for mutation in mutations:
-            gene = mutation.get('gene', {})
-            print(f"  Gene: {gene.get('hugoGeneSymbol')}, Type: {mutation.get('mutationType')}, Change: {mutation.get('proteinChange')}")
-    else:
-        print("  No mutation data found.")
+    for sample in samples[:5]:
+        sample_id = sample.get('sampleId')
+        print(f"\n--- Data for Sample ID: {sample_id} ---")
+
+        print("  --- Clinical Data ---")
+        clinical_data = get_clinical_data(study_id, sample_id)
+        if clinical_data:
+            for data in clinical_data:
+                print(f"    {data.get('clinicalAttributeId')}: {data.get('value')}")
+        else:
+            print("    No clinical data found.")
+
+        print("\n  --- Genomic Data (Mutations) ---")
+        mutations = get_mutations(mutation_profile_id, sample_id)
+        if mutations:
+            for mutation in mutations:
+                gene = mutation.get('gene', {})
+                print(f"    Gene: {gene.get('hugoGeneSymbol')}, Type: {mutation.get('mutationType')}, Change: {mutation.get('proteinChange')}")
+        else:
+            print("    No mutation data found.")
 
 if __name__ == "__main__":
     main()
